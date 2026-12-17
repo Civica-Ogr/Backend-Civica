@@ -36,10 +36,15 @@ public class CitoyenController {
     @PostMapping(value = "/{numeroSuivi}/pieces", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<PieceJustificativeDto> uploadPiece(
             @PathVariable String numeroSuivi,
-            @RequestParam("intitule") String intitule,
+            @RequestParam(value = "intitule", required = false) String intitule,
             @Parameter(description = "Fichier du document à joindre")
             @RequestPart("file") MultipartFile file) {
-        return ResponseEntity.ok(citoyenService.ajouterPiece(numeroSuivi, intitule, file));
+        String effectiveIntitule = (intitule != null && !intitule.isBlank())
+                ? intitule.trim()
+                : (file != null && file.getOriginalFilename() != null && !file.getOriginalFilename().isBlank()
+                        ? file.getOriginalFilename()
+                        : "Pièce justificative");
+        return ResponseEntity.ok(citoyenService.ajouterPiece(numeroSuivi, effectiveIntitule, file));
     }
 
     @Operation(summary = "Suivi public d'un dossier", description = "Permet de consulter en temps réel l'état d'avancement d'un dossier via son numéro de suivi unique, sans connexion requise.")

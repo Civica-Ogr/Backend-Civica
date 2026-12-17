@@ -38,7 +38,7 @@ public class EmailService {
     @Autowired(required = false)
     private OrganisationTypeRepository organisationTypeRepository;
 
-    @Value("${spring.mail.username:civika.contact@gmail.com}")
+    @Value("${spring.mail.username:civica.contacts@gmail.com}")
     private String fromEmail;
 
     @Value("${civica.app.frontendUrl:http://localhost:5173}")

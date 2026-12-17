@@ -7,8 +7,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -54,6 +58,24 @@ public class GlobalExceptionHandler {
         log.warn("[DATA INTEGRITY CONFLICT] {}", ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : ex.getMessage());
         return buildResponse(HttpStatus.CONFLICT,
                 "Opération impossible : cet élément est encore lié à d'autres données ou viole une contrainte d'unicité.");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
+        log.warn("[UPLOAD SIZE EXCEEDED] {}", ex.getMessage());
+        return buildResponse(HttpStatus.PAYLOAD_TOO_LARGE,
+                "Le fichier dépasse la taille maximale autorisée (20 Mo).");
+    }
+
+    @ExceptionHandler({
+            MissingServletRequestPartException.class,
+            MissingServletRequestParameterException.class,
+            MultipartException.class
+    })
+    public ResponseEntity<Map<String, Object>> handleMultipartError(Exception ex) {
+        log.warn("[MULTIPART UPLOAD ERROR] {}", ex.getMessage());
+        return buildResponse(HttpStatus.BAD_REQUEST,
+                "Données de téléversement invalides ou incomplètes : " + ex.getMessage());
     }
 
     @ExceptionHandler(Exception.class)

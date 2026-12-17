@@ -38,14 +38,24 @@ public class FileStorageService {
 
         String originalFilename = file.getOriginalFilename();
         String extension = "";
-        if (originalFilename != null && originalFilename.contains(".")) {
-            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+        if (originalFilename != null && !originalFilename.isBlank()) {
+            String normalizedName = originalFilename.replace('\\', '/');
+            int slashIdx = normalizedName.lastIndexOf('/');
+            String baseName = slashIdx >= 0 ? normalizedName.substring(slashIdx + 1) : normalizedName;
+            int dotIdx = baseName.lastIndexOf('.');
+            if (dotIdx > 0 && dotIdx < baseName.length() - 1) {
+                String candidate = baseName.substring(dotIdx).replaceAll("[^a-zA-Z0-9.]", "");
+                if (candidate.length() > 1 && candidate.length() <= 10) {
+                    extension = candidate.toLowerCase();
+                }
+            }
         }
 
         String storedFilename = UUID.randomUUID() + extension;
 
         try {
-            Path targetLocation = this.rootLocation.resolve(storedFilename);
+            Files.createDirectories(this.rootLocation);
+            Path targetLocation = this.rootLocation.resolve(storedFilename).normalize();
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
             return storedFilename;
         } catch (IOException e) {
